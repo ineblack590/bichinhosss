@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block head %}<style>
+.especies{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 10px}
+.esp{all:unset;box-sizing:border-box;cursor:pointer;border:3px solid var(--line);border-radius:18px;padding:8px 4px 10px;text-align:center;font-weight:800;
+  background:var(--card);transition:transform .15s,border-color .2s,box-shadow .2s}
+.esp:hover{transform:translateY(-3px)}.esp.sel{border-color:var(--acc);box-shadow:0 0 0 4px rgba(249,115,22,.18)}
+.esp .pet-svg{width:100%;height:auto;max-width:110px;display:block;margin:auto}
+.esp:not(.sel) .pet-svg *{animation-play-state:paused}
+</style>{% endblock %}
+{% block c %}{% from "_pet.html" import pet %}
+<div class="card" style="max-width:460px;margin:auto"><h1>{{ titulo }}</h1>
+<form method="post" data-validate novalidate><div class="msg erro js-erros" hidden></div>
+<label>Nome</label><input name="nome" value="{{ v.nome }}" maxlength="20" required data-label="Nome">
+<label>Espécie</label>
+<div class="especies">{% for e in especies %}<button type="button" class="esp {{ 'sel' if v.especie == e }}" data-esp="{{ e }}">{{ pet(e, 1, 'feliz', 110) }}{{ e }}</button>{% endfor %}</div>
+<select name="especie" required data-label="Espécie"><option value="">Escolha...</option>
+{% for e in especies %}<option value="{{ e }}" {% if v.especie == e %}selected{% endif %}>{{ especies[e][2] }} {{ e }}</option>{% endfor %}</select>
+<div class="row"><button>Salvar</button><a class="btn sec" href="{{ url_for('bichinhos') }}">Cancelar</a></div></form></div>
+<script>
+// os cartões e o <select> ficam sincronizados (o select continua sendo o campo enviado e validado)
+const sel = document.querySelector("select[name=especie]"), cards = document.querySelectorAll(".esp");
+const marca = () => cards.forEach(c => c.classList.toggle("sel", c.dataset.esp === sel.value));
+cards.forEach(c => (c.onclick = () => { sel.value = c.dataset.esp; marca(); sel.dispatchEvent(new Event("change", { bubbles: true })); }));
+sel.addEventListener("change", marca);
+</script>{% endblock %}

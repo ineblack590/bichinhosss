@@ -1,0 +1,118 @@
+{% macro pet(especie, estagio, estado='feliz', size=160) -%}
+{% set cor = {'Gato':'#f59e0b','Cachorro':'#c08a57','Dragão':'#22c55e'}[especie] %}
+{% set esc2 = {'Gato':'#c2680a','Cachorro':'#7a4f26','Dragão':'#15803d'}[especie] %}
+{% set slug = {'Gato':'gato','Cachorro':'cachorro','Dragão':'dragao'}[especie] %}
+{% set k = [1, 0.62, 0.8, 1][estagio] %}
+{% set tinta = '#3b2a1a' %}
+<svg class="pet-svg esp-{{ slug }} estado-{{ estado }} estagio-{{ estagio }}" viewBox="0 0 200 200" width="{{ size }}" height="{{ size }}" role="img" aria-label="{{ especie }} ({{ estado }})">
+{% if estagio == 0 %}
+<ellipse cx="100" cy="192" rx="48" ry="6" fill="#000" fill-opacity=".15"/>
+<g class="ovo">
+  <path d="M100 40C145 40 165 110 165 140C165 175 135 190 100 190C65 190 35 175 35 140C35 110 55 40 100 40Z" fill="#fff7e6" stroke="#d6b98c" stroke-width="3"/>
+  <circle cx="78" cy="110" r="10" fill="{{ cor }}"/><circle cx="125" cy="135" r="13" fill="{{ cor }}"/><circle cx="95" cy="162" r="8" fill="{{ cor }}"/><circle cx="130" cy="92" r="6" fill="{{ cor }}"/>
+  <path d="M62 78Q60 62 72 54" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-opacity=".8"/>
+  <path class="rachadura" d="M60 124l12 -8l8 10l12 -9l10 9l12 -8l10 8l10 -7" fill="none" stroke="#b08d5c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+{% else %}
+<ellipse class="sombra" cx="100" cy="192" rx="{{ 60 * k }}" ry="7" fill="#000" fill-opacity=".15"/>
+<g transform="translate(100 190) scale({{ k }}) translate(-100 -190)">
+<g class="corpo">
+  {# ---------- atrás do corpo: asas e rabo ---------- #}
+  {% if especie == 'Dragão' and estagio >= 2 %}
+  <g class="asa asa-e"><path d="M72 142C50 128 30 112 24 86C36 95 44 98 51 96C46 106 52 114 59 116C59 124 64 132 72 134Z" fill="{{ esc2 }}" stroke="{{ tinta }}" stroke-width="2" stroke-linejoin="round"/></g>
+  <g class="asa asa-d"><path d="M128 142C150 128 170 112 176 86C164 95 156 98 149 96C154 106 148 114 141 116C141 124 136 132 128 134Z" fill="{{ esc2 }}" stroke="{{ tinta }}" stroke-width="2" stroke-linejoin="round"/></g>
+  {% endif %}
+  <g class="rabo">
+  {% if especie == 'Gato' %}
+    <path d="M128 172C158 174 172 150 164 124C160 110 170 102 177 110" fill="none" stroke="{{ esc2 }}" stroke-width="15" stroke-linecap="round"/>
+    <path d="M128 172C158 174 172 150 164 124C160 110 170 102 177 110" fill="none" stroke="{{ cor }}" stroke-width="10" stroke-linecap="round"/>
+  {% elif especie == 'Cachorro' %}
+    <path d="M128 166C146 158 156 144 152 128" fill="none" stroke="{{ tinta }}" stroke-width="15" stroke-linecap="round" stroke-opacity=".35"/>
+    <path d="M128 166C146 158 156 144 152 128" fill="none" stroke="{{ esc2 }}" stroke-width="11" stroke-linecap="round"/>
+  {% else %}
+    <path d="M124 178C150 188 172 180 182 160" fill="none" stroke="{{ esc2 }}" stroke-width="17" stroke-linecap="round"/>
+    <path d="M124 178C150 188 172 180 182 160" fill="none" stroke="{{ cor }}" stroke-width="12" stroke-linecap="round"/>
+    <path d="M175 163L197 144L191 170Z" fill="#fde68a" stroke="#ca8a04" stroke-width="2" stroke-linejoin="round"/>
+  {% endif %}
+  </g>
+
+  {# ---------- patas, corpo e braços ---------- #}
+  <g class="pe pe-e"><ellipse cx="80" cy="184" rx="15" ry="9" fill="{{ esc2 }}"/></g>
+  <g class="pe pe-d"><ellipse cx="120" cy="184" rx="15" ry="9" fill="{{ esc2 }}"/></g>
+  <ellipse cx="100" cy="150" rx="38" ry="34" fill="{{ cor }}" stroke="{{ esc2 }}" stroke-width="3"/>
+  {% if especie == 'Dragão' %}
+  <ellipse cx="100" cy="156" rx="24" ry="24" fill="#fde68a"/>
+  <path d="M80 146h40M78 158h44M82 170h36" stroke="#eab308" stroke-width="2.5" stroke-linecap="round"/>
+  {% else %}
+  <ellipse cx="100" cy="156" rx="24" ry="22" fill="#fff" fill-opacity=".4"/>
+  {% endif %}
+  <g class="braco braco-e"><ellipse cx="66" cy="150" rx="10" ry="16" transform="rotate(30 66 150)" fill="{{ cor }}" stroke="{{ esc2 }}" stroke-width="3"/></g>
+  <g class="braco braco-d"><ellipse cx="134" cy="150" rx="10" ry="16" transform="rotate(-30 134 150)" fill="{{ cor }}" stroke="{{ esc2 }}" stroke-width="3"/></g>
+
+  {# ---------- cabeça ---------- #}
+  <g class="cabeca">
+    {% if especie == 'Gato' %}
+    <g class="orelha orelha-e"><path d="M52 68L55 22L92 50Z" fill="{{ cor }}" stroke="{{ esc2 }}" stroke-width="3" stroke-linejoin="round"/><path d="M60 59L61 35L81 50Z" fill="#fda4af"/></g>
+    <g class="orelha orelha-d"><path d="M148 68L145 22L108 50Z" fill="{{ cor }}" stroke="{{ esc2 }}" stroke-width="3" stroke-linejoin="round"/><path d="M140 59L139 35L119 50Z" fill="#fda4af"/></g>
+    {% elif especie == 'Dragão' %}
+    <path d="M76 52L62 14L94 44Z" fill="#fde68a" stroke="#ca8a04" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M124 52L138 14L106 44Z" fill="#fde68a" stroke="#ca8a04" stroke-width="2.5" stroke-linejoin="round"/>
+    {% endif %}
+
+    <ellipse cx="100" cy="88" rx="54" ry="48" fill="{{ cor }}" stroke="{{ esc2 }}" stroke-width="3"/>
+
+    {% if especie == 'Gato' %}
+    <path d="M92 43L94 56M100 41V56M108 43L106 56" stroke="{{ esc2 }}" stroke-width="4" stroke-linecap="round"/>
+    {% elif especie == 'Cachorro' %}
+    <ellipse cx="122" cy="90" rx="20" ry="22" fill="{{ esc2 }}" fill-opacity=".45"/>
+    {% else %}
+    <path d="M88 44l6 -8l6 8l6 -8l6 8" fill="none" stroke="{{ esc2 }}" stroke-width="3" stroke-linejoin="round"/>
+    {% endif %}
+    {% if especie != 'Dragão' %}<ellipse cx="100" cy="114" rx="22" ry="14" fill="#fff" fill-opacity=".45"/>{% endif %}
+
+    {# olhos #}
+    {% for x in (80, 120) %}<g class="eye"><ellipse cx="{{ x }}" cy="90" rx="13" ry="15" fill="#fff" stroke="{{ tinta }}" stroke-width="1.5"/><circle cx="{{ x + 2 }}" cy="{{ 96 if estado == 'triste' else 93 }}" r="{{ 4 if estado == 'faminto' else 7 }}" fill="#222"/><circle cx="{{ x + 5 }}" cy="88" r="2.6" fill="#fff"/></g>{% endfor %}
+    {% if estado == 'triste' %}
+    <path d="M66 74L90 67M134 74L110 67" stroke="{{ tinta }}" stroke-width="4" stroke-linecap="round"/>
+    <path class="lagrima" d="M70 104q-6 10 0 14q6-4 0-14z" fill="#60a5fa"/>
+    {% endif %}
+
+    {# nariz / bigodes #}
+    {% if especie == 'Gato' %}
+    <path d="M95 106h10l-5 6z" fill="#fb7185"/>
+    <path d="M42 106L68 111M42 118L68 116M158 106L132 111M158 118L132 116" stroke="{{ tinta }}" stroke-width="2" stroke-linecap="round"/>
+    {% elif especie == 'Cachorro' %}
+    <ellipse cx="100" cy="106" rx="8" ry="6" fill="{{ tinta }}"/><ellipse cx="97" cy="104" rx="2.5" ry="1.5" fill="#fff" fill-opacity=".6"/>
+    {% else %}
+    <circle cx="94" cy="108" r="2.5" fill="#14532d"/><circle cx="106" cy="108" r="2.5" fill="#14532d"/>
+    {% endif %}
+
+    {# bochechas #}
+    {% if estado != 'triste' %}<circle cx="64" cy="110" r="8" fill="#fb7185" fill-opacity=".45"/><circle cx="136" cy="110" r="8" fill="#fb7185" fill-opacity=".45"/>{% endif %}
+
+    {# boca normal (depende do humor) #}
+    <g class="boca-normal">
+    {% if estado == 'feliz' %}
+      <path d="M86 117Q100 136 114 117Q100 123 86 117Z" fill="#7f1d1d" stroke="{{ tinta }}" stroke-width="2.5" stroke-linejoin="round"/>
+      {% if especie == 'Cachorro' %}<ellipse cx="100" cy="128" rx="6" ry="5" fill="#fb7185"/>{% endif %}
+    {% elif estado == 'faminto' %}
+      <ellipse cx="100" cy="124" rx="9" ry="11" fill="#7f1d1d" stroke="{{ tinta }}" stroke-width="2.5"/>
+      <path class="baba" d="M110 128q3 8 0 11q-3-3 0-11z" fill="#93c5fd"/>
+    {% else %}
+      <path d="M88 128Q100 117 112 128" fill="none" stroke="{{ tinta }}" stroke-width="3.5" stroke-linecap="round"/>
+    {% endif %}
+    </g>
+    {# boca mastigando (só aparece durante a animação de comer) #}
+    <g class="boca-comendo"><ellipse cx="100" cy="122" rx="13" ry="10" fill="#7f1d1d" stroke="{{ tinta }}" stroke-width="2.5"/><ellipse cx="100" cy="127" rx="7" ry="3.5" fill="#fb7185"/></g>
+
+    {% if estagio == 3 %}<path class="coroa" d="M80 46L84 16L100 32L116 16L120 46Z" fill="#facc15" stroke="#ca8a04" stroke-width="3" stroke-linejoin="round"/>{% endif %}
+    {% if especie == 'Cachorro' %}
+    <g class="orelha orelha-e"><ellipse cx="50" cy="84" rx="14" ry="30" transform="rotate(16 50 84)" fill="{{ esc2 }}" stroke="{{ tinta }}" stroke-width="2" stroke-opacity=".5"/></g>
+    <g class="orelha orelha-d"><ellipse cx="150" cy="84" rx="14" ry="30" transform="rotate(-16 150 84)" fill="{{ esc2 }}" stroke="{{ tinta }}" stroke-width="2" stroke-opacity=".5"/></g>
+    {% endif %}
+  </g>
+</g>
+</g>
+{% endif %}
+</svg>
+{%- endmacro %}

@@ -1,0 +1,274 @@
+{% extends "base.html" %}{% block main_cls %}full{% endblock %}
+{% block head %}<style>
+.abas{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:thin}
+.aba{display:flex;align-items:center;gap:7px;padding:7px 15px;border-radius:999px;background:var(--card);border:2px solid var(--line);
+  text-decoration:none;color:var(--ink);font-weight:800;white-space:nowrap;transition:transform .15s,border-color .2s}
+.aba:hover{transform:translateY(-2px)}.aba.ativa{border-color:var(--acc);box-shadow:0 0 0 4px rgba(249,115,22,.15)}
+.aba .dot{width:9px;height:9px;border-radius:50%;background:var(--ok)}.dot.faminto{background:var(--err)}.dot.triste{background:#60a5fa}
+.aba.nova{background:linear-gradient(180deg,#fb923c,var(--acc));color:#fff;border-color:transparent}
+
+.cena{--p1:#ffe7d1;--p2:#ffd6b0;--listra:rgba(255,255,255,.18);--rodape:#e3ad7c;--c1:#d9a06b;--c2:#c98c55;
+  position:relative;flex:1;min-height:460px;border-radius:28px;overflow:hidden;box-shadow:var(--sombra);user-select:none;-webkit-user-select:none}
+@media(prefers-color-scheme:dark){.cena{--p1:#3a2a20;--p2:#2e2018;--listra:rgba(255,255,255,.035);--rodape:#5a3d28;--c1:#5c3f29;--c2:#4f3523}}
+.parede{position:absolute;inset:0 0 30% 0;border-bottom:12px solid var(--rodape);
+  background:repeating-linear-gradient(90deg,var(--listra) 0 26px,transparent 26px 52px),linear-gradient(var(--p1),var(--p2))}
+.chao{position:absolute;inset:70% 0 0 0;background:linear-gradient(rgba(0,0,0,.12),transparent 40%),
+  repeating-linear-gradient(90deg,var(--c1) 0 110px,var(--c2) 110px 113px)}
+.tapete{position:absolute;left:50%;bottom:6%;width:min(62%,560px);height:16%;transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(#fbcfe8 0 35%,#f9a8d4 36% 60%,#f472b6 61%);opacity:.85;box-shadow:0 0 0 6px rgba(255,255,255,.35) inset}
+.janela{position:absolute;top:9%;right:7%;width:clamp(110px,17vw,200px);aspect-ratio:1/1.1;border:10px solid #fff;border-radius:18px 18px 8px 8px;overflow:hidden;
+  box-shadow:0 8px 0 -2px var(--rodape),var(--sombra)}
+.janela::before,.janela::after{content:"";position:absolute;background:#fff;z-index:2}.janela::before{left:50%;top:0;bottom:0;width:8px;transform:translateX(-50%)}
+.janela::after{top:50%;left:0;right:0;height:8px;transform:translateY(-50%)}
+.ceu{position:absolute;inset:0;background:linear-gradient(#7dd3fc,#e0f2fe);transition:background 1s}
+.astro{position:absolute;top:14%;right:16%;width:30%;aspect-ratio:1;border-radius:50%;background:#fde047;box-shadow:0 0 24px 6px rgba(253,224,71,.7)}
+.nuvem{position:absolute;top:58%;left:-40%;width:38%;height:14%;background:#fff;border-radius:99px;animation:nuvem 22s linear infinite;
+  box-shadow:12px -8px 0 2px #fff,26px 0 0 #fff}
+@keyframes nuvem{to{left:120%}}
+.quadro{position:absolute;top:12%;left:41%;width:clamp(70px,9vw,110px);aspect-ratio:1;background:#fff7ed;border:8px solid #b45309;border-radius:6px;
+  display:grid;place-items:center;font-size:clamp(1.6rem,3vw,2.6rem);box-shadow:var(--sombra);transform:rotate(-3deg)}
+.deco{position:absolute;font-size:clamp(1.8rem,4vh,2.6rem);z-index:1;filter:drop-shadow(0 4px 2px rgba(0,0,0,.2))}
+.tigela{left:7%;bottom:7%}.brinquedo{right:9%;bottom:9%}
+/* noite */
+.cena.noite .ceu{background:linear-gradient(#1e1b4b,#3730a3)}
+.cena.noite .ceu::before{content:"";position:absolute;inset:0;background:radial-gradient(#fff 1px,transparent 1.5px) 0 0/22px 22px;opacity:.7}
+.cena.noite .astro{background:#fef9c3;box-shadow:0 0 18px 4px rgba(254,249,195,.5)}.cena.noite .nuvem{opacity:.25}
+.cena.noite::after{content:"";position:absolute;inset:0;background:rgba(30,27,75,.28);pointer-events:none;z-index:2}
+
+.ator{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);z-index:3;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ator .pet-svg{width:clamp(180px,48vh,400px);height:clamp(180px,48vh,400px);display:block}
+.flip{transition:transform .25s}
+.ator.evoluindo .pulo{animation:evolui 1.1s ease-in-out}
+@keyframes evolui{0%{filter:none}20%,60%{filter:brightness(2.2) drop-shadow(0 0 22px #fde047)}10%,30%,50%,70%{transform:translateX(-5px)}20%,40%,60%{transform:translateX(5px)}100%{filter:brightness(4) drop-shadow(0 0 40px #fff)}}
+.balao{position:absolute;bottom:86%;left:56%;background:#fff;color:#3b2a1a;border-radius:22px;padding:6px 14px;font-size:1.5rem;font-weight:900;white-space:nowrap;
+  box-shadow:var(--sombra);opacity:0;transform:scale(.5) translateY(10px);transform-origin:0 100%;transition:.25s cubic-bezier(.3,1.6,.5,1);pointer-events:none;z-index:5}
+.balao::after{content:"";position:absolute;left:14px;bottom:-8px;border:9px solid transparent;border-top-color:#fff;border-bottom:0}
+.balao.show{opacity:1;transform:none}
+.comida{position:absolute;font-size:clamp(2rem,5vh,3rem);z-index:6;transform:translate(-50%,-50%);pointer-events:none;transition:transform .15s}
+.part{position:absolute;z-index:6;pointer-events:none;font-size:1.5rem;font-weight:900}
+.flash{position:absolute;inset:0;background:#fff;z-index:9;pointer-events:none}
+
+.hud{position:absolute;top:16px;left:16px;width:min(310px,calc(100% - 32px));z-index:4;padding:14px 18px;border-radius:22px;
+  background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:var(--sombra)}
+.hud h2{margin:0;font-size:1.5rem}.hud .humor{font-weight:800;font-size:.9rem;background:var(--bg);padding:3px 10px;border-radius:99px}
+.hud small{margin-bottom:8px}
+.stat{display:flex;justify-content:space-between;font-size:.88rem;font-weight:800}
+.hud-links{display:flex;gap:12px;font-size:.85rem;margin-top:2px}
+.hud-links a,.hud-links button{all:unset;cursor:pointer;color:var(--ink2);font-weight:800}.hud-links a:hover,.hud-links button:hover{color:var(--acc)}
+.acoes{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:4;display:flex;gap:10px;flex-wrap:nowrap}
+.acoes .btn,.acoes button{font-size:1.05rem;padding:12px 20px;white-space:nowrap}
+.acoes .roxo{background:linear-gradient(180deg,#a78bfa,#7c3aed);box-shadow:0 4px 0 #5b21b6}
+.acoes .rosa{background:linear-gradient(180deg,#f9a8d4,#ec4899);box-shadow:0 4px 0 #9d174d}
+.vazio{position:absolute;inset:0;display:grid;place-items:center;z-index:4;text-align:center}
+.vazio .card{max-width:340px}
+@media(max-width:640px){
+  .hud{padding:10px 14px}.hud .bar{height:9px;margin:2px 0 6px}.hud small{margin-bottom:4px}
+  .quadro,.janela{display:none}
+  .ator{bottom:78px}.ator .pet-svg{width:clamp(150px,30vh,240px);height:clamp(150px,30vh,240px)}
+  .acoes{gap:6px}.acoes .btn,.acoes button{font-size:.92rem;padding:10px 12px}
+}
+</style>{% endblock %}
+{% block c %}{% from "_pet.html" import pet %}
+{% set brinquedo = {'Gato':'🧶','Cachorro':'🎾','Dragão':'💎'} %}
+{% if not pets %}
+<div class="cena"><div class="parede"></div><div class="chao"></div><div class="tapete"></div>
+  <div class="janela"><div class="ceu"><i class="astro"></i><i class="nuvem"></i></div></div>
+  <div class="vazio"><div class="card"><div>{{ pet('Gato', 0, 'feliz', 130) }}</div><h2>Sua casinha está vazia</h2>
+  <p>Adote um bichinho e cuide dele: dê comida, carinho e jogue com ele para ele evoluir!</p>
+  <a class="btn" href="{{ url_for('pet_novo') }}">🥚 Adotar meu primeiro bichinho</a></div></div></div>
+{% else %}
+{% set pid = request.args.get('pet', '0')|int %}
+{% set p = (pets|selectattr('id', 'equalto', pid)|first) or pets[0] %}
+<div class="abas">{% for q in pets %}<a class="aba {{ 'ativa' if q.id == p.id }}" href="{{ url_for('bichinhos', pet=q.id) }}"><span>{{ q.emoji }}</span>{{ q.nome }}<i class="dot {{ q.estado }}" title="{{ q.humor }}"></i></a>{% endfor %}
+<a class="aba nova" href="{{ url_for('pet_novo') }}">+ Adotar</a></div>
+
+<div class="cena" id="cena">
+  <div class="parede"></div><div class="chao"></div><div class="tapete"></div>
+  <div class="janela"><div class="ceu"><i class="astro"></i><i class="nuvem"></i></div></div>
+  <div class="quadro">🐾</div>
+  <div class="deco tigela">🥣</div><div class="deco brinquedo">{{ brinquedo[p.especie] }}</div>
+
+  <div class="ator" id="ator" title="Fazer carinho"><div class="balao" id="balao"></div>
+    <div class="pulo" id="pulo"><div class="flip" id="flip">{{ pet(p.especie, p.estagio, p.estado, 260) }}</div></div></div>
+
+  <div class="hud">
+    <div class="row"><h2>{{ p.nome }}</h2><span class="humor" data-v="humor">{{ p.humor }}</span></div>
+    <small data-v="fase">{{ p.especie }} · {{ p.fase }}</small>
+    <div class="stat"><span>🍖 Fome</span><span data-v="fome">{{ p.fome }}%</span></div>
+    <div class="bar"><i data-bar="fome" style="width:{{ p.fome }}%;background:linear-gradient(90deg,#fb923c,#ef4444)"></i></div>
+    <div class="stat"><span>💛 Felicidade</span><span data-v="felicidade">{{ p.felicidade }}%</span></div>
+    <div class="bar"><i data-bar="felicidade" style="width:{{ p.felicidade }}%;background:linear-gradient(90deg,#4ade80,#16a34a)"></i></div>
+    <div class="stat"><span>⭐ XP</span><span data-v="xp">{{ p.xp }}{% if p.prox %} / {{ p.prox }}{% else %} (máx!){% endif %}</span></div>
+    <div class="bar"><i data-bar="xp" style="width:{{ 100 if not p.prox else [100, p.xp * 100 // p.prox]|min }}%;background:linear-gradient(90deg,#facc15,#f97316)"></i></div>
+    <div class="hud-links"><a href="{{ url_for('pet_editar', pid=p.id) }}">✏️ Editar</a>
+      <form class="inline" method="post" action="{{ url_for('pet_excluir', pid=p.id) }}" data-nome="{{ p.nome }}" onsubmit="return confirm('Remover ' + this.dataset.nome + '?')"><button>🗑️ Excluir</button></form></div>
+  </div>
+
+  <div class="acoes">
+    <form class="inline" id="f-comer" method="post" action="{{ url_for('pet_alimentar', pid=p.id) }}"><button id="b-comer">🍖 Alimentar</button></form>
+    <button type="button" class="rosa" id="b-carinho">🤚 Carinho</button>
+    <a class="btn roxo" href="{{ url_for('pet_jogar', pid=p.id) }}">🎮 Jogar</a>
+  </div>
+</div>
+
+<script>
+const P = {{ p|tojson }};
+const $ = id => document.getElementById(id);
+const cena = $("cena"), ator = $("ator"), flip = $("flip"), pulo = $("pulo"), balao = $("balao"), fComer = $("f-comer"), bComer = $("b-comer");
+const svg = () => flip.querySelector(".pet-svg");
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const pick = a => a[Math.random() * a.length | 0];
+const rnd = (a, b) => a + Math.random() * (b - a);
+const K = [1, .62, .8, 1];                                   // escala de cada estágio (igual ao _pet.html)
+const ESP = { "Gato": "gato", "Cachorro": "cachorro", "Dragão": "dragao" }[P.especie];
+const COMIDA = { gato: ["🐟", "🍣", "🥛"], cachorro: ["🍖", "🥩", "🦴"], dragao: ["🌶️", "🍗", "🍖"] }[ESP];
+const MIGALHA = { gato: "#94a3b8", cachorro: "#b45309", dragao: "#ef4444" }[ESP];
+let x = 50, ocupado = false, tAndar;
+
+const h = new Date().getHours();
+if (h >= 18 || h < 6) cena.classList.add("noite");
+
+/* ---------- HUD ---------- */
+function hud() {
+  const v = k => cena.querySelector(`[data-v="${k}"]`), b = k => cena.querySelector(`[data-bar="${k}"]`);
+  v("fome").textContent = P.fome + "%"; b("fome").style.width = P.fome + "%";
+  v("felicidade").textContent = P.felicidade + "%"; b("felicidade").style.width = P.felicidade + "%";
+  v("xp").textContent = P.prox ? `${P.xp} / ${P.prox}` : `${P.xp} (máx!)`;
+  b("xp").style.width = (P.prox ? Math.min(100, P.xp * 100 / P.prox | 0) : 100) + "%";
+  v("humor").textContent = P.humor; v("fase").textContent = `${P.especie} · ${P.fase}`;
+}
+
+/* ---------- posições (em px, relativas à cena) ---------- */
+function ponto(fy) {   // fy = altura relativa dentro do SVG (0 = topo, 1 = base)
+  const r = svg().getBoundingClientRect(), c = cena.getBoundingClientRect();
+  return [r.left - c.left + r.width / 2, r.top - c.top + r.height * fy];
+}
+const yBoca = () => P.estagio ? (190 + (122 - 190) * K[P.estagio]) / 200 : .62;
+const yTopo = () => P.estagio ? (190 + (45 - 190) * K[P.estagio]) / 200 : .25;
+
+/* ---------- efeitos ---------- */
+function particula(txt, x0, y0, dx, dy, ms = 1000, o = {}) {
+  const e = document.createElement("span"); e.className = "part"; e.textContent = txt;
+  Object.assign(e.style, { left: x0 + "px", top: y0 + "px", color: o.cor || "", fontSize: o.tam || "" }); cena.append(e);
+  e.animate([{ transform: "translate(-50%,-50%) scale(.4)", opacity: 1 },
+             { transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(${o.s || 1}) rotate(${o.r || 0}deg)`, opacity: 0 }],
+            { duration: ms, easing: "cubic-bezier(.2,.7,.4,1)" }).onfinish = () => e.remove();
+}
+function coracoes(n = 5) {
+  const [hx, hy] = ponto(yTopo());
+  for (let i = 0; i < n; i++) setTimeout(() => particula(pick(["💖", "💛", "💕", "💗"]), hx + rnd(-40, 40), hy, rnd(-70, 70), -rnd(90, 160), 1300, { s: 1.3 }), i * 90);
+}
+function pular(alt = 36) {
+  return pulo.animate([{ transform: "none" }, { transform: "scale(1.12,.86)", offset: .15 }, { transform: `translateY(-${alt}px) scale(.94,1.08)`, offset: .5 },
+                       { transform: "scale(1.1,.9)", offset: .85 }, { transform: "none" }], { duration: 650, easing: "ease-out" }).finished;
+}
+function falar(txt, ms = 2200) {
+  balao.style.bottom = (1 - yTopo()) * 100 + 2 + "%";       // logo acima da cabeça, em qualquer estágio
+  balao.textContent = txt; balao.classList.add("show");
+  clearTimeout(balao.t); balao.t = setTimeout(() => balao.classList.remove("show"), ms);
+}
+function trocarSvg(html) { flip.innerHTML = html; }
+
+/* ---------- andar pela sala ---------- */
+function parar() {
+  clearTimeout(tAndar); const l = ator.offsetLeft;
+  ator.style.transition = "none"; ator.style.left = l + "px"; x = l / cena.clientWidth * 100;
+  svg().classList.remove("andando");
+}
+function andar() {
+  if (!P.estagio) return;                                     // ovo não anda
+  const meio = (ator.offsetWidth / 2 + 12) / cena.clientWidth * 100, nx = rnd(meio, 100 - meio);
+  const vel = P.estado === "feliz" ? 9 : 4.5, dur = Math.max(.5, Math.abs(nx - x) / vel);
+  flip.style.transform = nx < x ? "scaleX(-1)" : "";
+  void ator.offsetWidth;
+  ator.style.transition = `left ${dur}s linear`; ator.style.left = nx + "%"; x = nx;
+  svg().classList.add("andando");
+  tAndar = setTimeout(() => svg().classList.remove("andando"), dur * 1000);
+}
+function pensamento() {
+  if (!P.estagio) return pick(["✨", "❔", "💫"]);
+  if (P.estado === "faminto") return pick([COMIDA[0] + "?", "😫🍽️", "Fome…"]);
+  if (P.estado === "triste") return pick(["😢", "🎮?", "💭"]);
+  if (cena.classList.contains("noite") && Math.random() < .5) return pick(["💤", "🌙", "Zzz"]);
+  return pick(["🎵", "💛", "✨", "😄", "♪♫"]);
+}
+function rotina() {
+  if (!ocupado && !document.hidden) {
+    const r = Math.random();
+    if (!P.estagio) { if (r < .35) pular(8); else if (r < .55) falar(pensamento()); }
+    else if (r < .45) andar();
+    else if (r < .6 && P.estado === "feliz") pular(30);
+    else if (r < .8) falar(pensamento());
+  }
+  setTimeout(rotina, rnd(2500, 5500));
+}
+setTimeout(rotina, 1200);
+
+/* ---------- carinho (só visual) ---------- */
+async function carinho() {
+  if (ocupado) return; ocupado = true; parar();
+  coracoes(6); falar(P.estagio ? pick(["💕", "Hihi!", "😊"]) : "✨");
+  await pular(P.estagio ? 36 : 10); ocupado = false;
+}
+ator.onclick = carinho; $("b-carinho").onclick = carinho;
+
+/* ---------- comer ---------- */
+function soltarComida() {
+  const [bx, by] = ponto(yBoca()), f = document.createElement("span");
+  f.className = "comida"; f.textContent = pick(COMIDA); f.style.left = bx + "px"; f.style.top = by + "px"; cena.append(f);
+  return [f, bx, by];
+}
+async function comer(d) {
+  const [f, bx, by] = soltarComida();
+  await f.animate([{ transform: "translate(-50%,-320%) scale(1.6) rotate(-40deg)", opacity: 0 },
+                   { transform: "translate(-50%,-180%) scale(1.5) rotate(15deg)", opacity: 1, offset: .45 },
+                   { transform: "translate(-50%,-50%) scale(1) rotate(0)" }], { duration: 700, easing: "cubic-bezier(.5,0,.6,1.3)" }).finished;
+  svg().classList.add("comendo"); falar(P.estagio ? "Nham nham! 😋" : "✨", 1900);
+  for (let i = 1; i <= 4; i++) {
+    f.style.transform = `translate(-50%,-50%) scale(${1 - i * .23})`;
+    for (let j = 0; j < 5; j++) particula("●", bx + rnd(-10, 10), by + 6, rnd(-60, 60), rnd(-30, 50), 650, { cor: MIGALHA, tam: rnd(.4, .8) + "rem" });
+    await sleep(400);
+  }
+  f.remove(); svg().classList.remove("comendo");
+  const antes = P.estado; Object.assign(P, d.pet); hud();
+  if (d.evoluiu) await evoluir(d);
+  else if (P.estado !== antes) trocarSvg(d.svg);
+  coracoes(5); falar(P.estagio ? "Delícia! 💛" : "✨", 1600); await pular(32);
+  if (d.evoluiu) toast(`🎉 ${P.nome} evoluiu para ${d.evoluiu}!`, "ok", 5000);
+}
+async function recusar(msg) {
+  const [f] = soltarComida();
+  await f.animate([{ transform: "translate(-50%,-320%) scale(1.6)", opacity: 0 }, { transform: "translate(-50%,-130%) scale(1.2)", opacity: 1 }],
+                  { duration: 500, easing: "ease-out", fill: "forwards" }).finished;
+  svg().classList.add("recusa"); falar(P.estagio ? "🙅 Tô cheio!" : "💤", 1500);
+  await sleep(1000); svg().classList.remove("recusa");
+  const chao = cena.clientHeight - 40 - parseFloat(f.style.top);
+  await f.animate([{ transform: "translate(-50%,-130%) scale(1.2)" }, { transform: `translate(120%,${chao}px) rotate(200deg) scale(.8)`, opacity: 0 }],
+                  { duration: 700, easing: "ease-in" }).finished;
+  f.remove(); toast(msg, "erro");
+}
+async function evoluir(d) {
+  const [cx, cy] = ponto(.5);
+  ator.classList.add("evoluindo");
+  for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; setTimeout(() => particula(pick(["✨", "⭐", "🌟"]), cx, cy, Math.cos(a) * 170, Math.sin(a) * 170, 1200, { s: 1.4 }), i * 40); }
+  await sleep(1100);
+  const fl = document.createElement("div"); fl.className = "flash"; cena.append(fl);
+  trocarSvg(d.svg); ator.classList.remove("evoluindo");
+  fl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700 }).onfinish = () => fl.remove();
+  for (let i = 0; i < 36; i++) particula(pick(["🎉", "🎊", "✨", "⭐"]), rnd(0, cena.clientWidth), -20, rnd(-60, 60), cena.clientHeight * rnd(.5, 1), rnd(1600, 2600), { r: rnd(-360, 360) });
+  falar("Evoluí! 🎉", 2500); await sleep(400);
+}
+fComer.onsubmit = async e => {
+  e.preventDefault(); if (ocupado) return;
+  ocupado = true; bComer.disabled = true; parar(); flip.style.transform = "";
+  let d;
+  try { const r = await fetch(fComer.action, { method: "POST", headers: { Accept: "application/json" } }); d = await r.json(); }
+  catch { fComer.submit(); return; }                          // sessão expirou etc.: cai no fluxo normal
+  try { if (d.ok) await comer(d); else await recusar(d.erro); }
+  finally { ocupado = false; bComer.disabled = false; }
+};
+
+/* ---------- passagem do tempo enquanto a tela está aberta (o servidor faz a conta de verdade) ---------- */
+setInterval(() => { if (ocupado) return; P.fome = Math.min(100, P.fome + 1); P.felicidade = Math.max(0, P.felicidade - 1); hud(); }, 60000);
+</script>
+{% endif %}{% endblock %}

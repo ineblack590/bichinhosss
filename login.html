@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block c %}{% from "_pet.html" import pet %}
+<div class="card" style="max-width:380px;margin:6vh auto 0;text-align:left">
+<div style="display:flex;justify-content:center;margin:-70px 0 0">{{ pet('Gato', 1, 'feliz', 150) }}</div>
+<h1 style="text-align:center">Bem-vindo de volta!</h1>
+<form method="post" data-validate novalidate><div class="msg erro js-erros" hidden></div>
+<label>E-mail</label><input name="email" type="email" required data-label="E-mail">
+<label>Senha</label><input name="senha" type="password" required data-label="Senha">
+<button style="width:100%">Entrar</button></form>
+<p style="text-align:center">Novo por aqui? <a href="{{ url_for('cadastro') }}">Criar conta</a></p></div>{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block c %}<h1>Usuários</h1><div class="card" style="overflow-x:auto"><table>
+<tr><th>Nome</th><th>CPF</th><th>E-mail</th><th>Telefone</th><th></th></tr>
+{% for u in us %}<tr><td>{{ u.nome }}{% if u.admin %} ⭐{% endif %}</td><td>{{ u.cpf|cpf }}</td><td>{{ u.email }}</td><td>{{ u.telefone }}</td>
+<td><a class="btn sec" href="{{ url_for('usuario_editar', uid=u.id) }}">Editar</a>
+<form class="inline" method="post" action="{{ url_for('usuario_excluir', uid=u.id) }}" onsubmit="return confirm('Excluir {{ u.nome }}?')"><button class="perigo">Excluir</button></form></td></tr>{% endfor %}
+</table></div>{% endblock %}

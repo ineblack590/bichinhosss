@@ -1,0 +1,94 @@
+{% extends "base.html" %}{% block c %}{% from "_pet.html" import pet %}
+{% set desc = {'memoria': 'Encontre os 8 pares com poucos erros.', 'frutas': 'Mova o bichinho (mouse, dedo ou setas) e pegue frutas por 30s. Cuidado com 💣!', 'toupeira': 'Toque no bichinho quando ele aparecer. 20 segundos!'} %}
+<style>
+.topo{display:flex;align-items:center;gap:12px}.topo .pet-svg{width:70px;height:70px;flex:none}
+.jogo-card{text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .2s}
+.jogo-card:hover{transform:translateY(-4px) rotate(-.5deg)}
+.jogo-card .ic{font-size:3rem;width:84px;height:84px;display:grid;place-items:center;border-radius:24px;margin-bottom:4px}
+.jogo-card h2{margin:4px 0 0}.jogo-card small{min-height:2.6em}.jogo-card button{margin-top:auto;width:100%}
+.rec{width:100%;font-size:.88rem;font-weight:800;margin-top:8px}
+#palco{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:var(--raio);box-shadow:var(--sombra);padding:20px;max-width:460px;margin:auto}
+#hud{font-weight:900;font-size:1.1rem;margin-bottom:10px;display:inline-block;padding:4px 14px;border-radius:99px;background:var(--bg)}
+#arena{position:relative;width:320px;height:400px;margin:auto;overflow:hidden;touch-action:none;border-radius:20px;color:#0c4a6e;
+  background:linear-gradient(transparent 85%,#86efac 85%,#4ade80),linear-gradient(#7dd3fc,#e0f2fe);box-shadow:inset 0 0 0 4px rgba(255,255,255,.5)}
+#arena #hud{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:2;background:rgba(255,255,255,.8);color:#0c4a6e}
+.item{position:absolute;left:0;top:0;font-size:26px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.2))}.cesto{position:absolute;bottom:4px;width:64px}.cesto svg{width:100%;height:auto}
+.holes{display:grid;grid-template-columns:repeat(3,100px);gap:12px;justify-content:center;padding:16px;border-radius:20px;background:linear-gradient(#86efac,#22c55e)}
+.hole{height:100px;border-radius:50%;background:radial-gradient(ellipse at 50% 35%,#2a1708 40%,#5b3a1e 70%,#7c4a22);overflow:hidden;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;
+  box-shadow:inset 0 8px 12px rgba(0,0,0,.5)}
+.hole svg{width:90px;height:90px;animation:sobe .2s ease-out}@keyframes sobe{from{transform:translateY(60%)}}
+.mem{display:grid;grid-template-columns:repeat(4,70px);gap:10px;justify-content:center}
+.carta{width:70px;height:70px;font-size:1.9rem;padding:0;border-radius:16px;box-shadow:0 4px 0 #6d28d9;background:linear-gradient(135deg,#a78bfa,#7c3aed);transition:transform .2s,background .2s}
+.carta:disabled{opacity:1;filter:none;background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line);transform:rotateY(180deg) scaleX(-1)}
+.fim .pet-svg{width:140px;height:140px}
+</style>
+{% set icone = {'memoria': ('🃏', '#ede9fe'), 'frutas': ('🍎', '#dcfce7'), 'toupeira': ('🔨', '#fef3c7')} %}
+<div class="row"><div class="topo">{{ pet(p.especie, p.estagio, 'feliz', 70) }}<h1>Minijogos com {{ p.nome }}</h1></div><a class="btn sec" href="{{ url_for('bichinhos', pet=p.id) }}">← Voltar</a></div>
+<div id="menu" class="grid">{% for k, (nome, mx) in jogos.items() %}{% set r = rec.get(k, 0) %}<div class="card jogo-card">
+<div class="ic" style="background:{{ icone[k][1] }}">{{ icone[k][0] }}</div><h2>{{ nome }}</h2><small>{{ desc[k] }}</small>
+<div class="rec"><div class="row"><span>🏆 Recorde</span><span>{{ r }} / {{ mx }}</span></div><div class="bar"><i style="width:{{ r * 100 // mx }}%;background:linear-gradient(90deg,#facc15,#f97316)"></i></div></div>
+<button data-jogo="{{ k }}">▶ Jogar</button></div>{% endfor %}</div>
+<div id="palco" hidden></div>
+<template id="petsvg">{{ pet(p.especie, p.estagio, 'feliz', 100) }}</template>
+<script>
+const petSvg = () => document.getElementById("petsvg").innerHTML;
+
+function memoria(root, fim) {   // máx. 8 pontos: 8 - (erros / 2)
+  const em = ["🍎","🍌","🍇","🍓","🍉","🍒","🥕","🍪"], cartas = [...em, ...em].sort(() => Math.random() - .5);
+  root.innerHTML = '<div id="hud"></div><div class="mem"></div>';
+  const hud = root.firstChild, g = root.lastChild; let abertas = [], erros = 0, achados = 0, trava = false;
+  const hudr = () => (hud.textContent = `Erros: ${erros} · Pares: ${achados}/8`); hudr();
+  cartas.forEach(c => { const b = document.createElement("button"); b.className = "carta"; b.textContent = "❓";
+    b.onclick = () => {
+      if (trava || b.disabled) return; b.textContent = c; b.disabled = true; abertas.push([b, c]);
+      if (abertas.length < 2) return;
+      const [[b1, c1], [b2, c2]] = abertas; abertas = [];
+      if (c1 === c2) { achados++; hudr(); if (achados === 8) setTimeout(() => fim(Math.max(0, 8 - Math.floor(erros / 2))), 400); }
+      else { erros++; hudr(); trava = true; setTimeout(() => { b1.textContent = b2.textContent = "❓"; b1.disabled = b2.disabled = false; trava = false; }, 700); }
+    }; g.append(b); });
+}
+
+function frutas(root, fim) {    // máx. 30 pontos
+  root.innerHTML = '<div id="arena"><div id="hud"></div></div>';
+  const ar = root.firstChild, hud = ar.firstChild, W = 320, H = 400, lim = v => Math.max(32, Math.min(W - 32, v));
+  const pet = document.createElement("div"); pet.className = "cesto"; pet.innerHTML = petSvg(); ar.append(pet);
+  let x = W / 2, pts = 0, t = 30, itens = [], last = performance.now(), spawn = 0, fim_ = false;
+  ar.onpointermove = e => { x = lim((e.clientX - ar.getBoundingClientRect().left)); };
+  window.onkeydown = e => { if (e.key === "ArrowLeft") x = lim(x - 28); if (e.key === "ArrowRight") x = lim(x + 28); };
+  (function loop(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now; t -= dt; spawn -= dt;
+    if (spawn <= 0) { spawn = .7; const bomba = Math.random() < .2, el = document.createElement("div"); el.className = "item";
+      el.textContent = bomba ? "💣" : ["🍎","🍌","🍇","🍓"][Math.random() * 4 | 0]; ar.append(el); itens.push({ el, bomba, x: 10 + Math.random() * (W - 40), y: -30 }); }
+    pet.style.left = x - 32 + "px";
+    itens = itens.filter(i => { i.y += 170 * dt; i.el.style.transform = `translate(${i.x}px,${i.y}px)`;
+      if (i.y > H - 70 && i.y < H - 10 && Math.abs(i.x + 12 - x) < 40) { pts = Math.max(0, pts + (i.bomba ? -2 : 1)); i.el.remove(); return false; }
+      if (i.y > H) { i.el.remove(); return false; } return true; });
+    hud.textContent = `⏱ ${Math.ceil(t)}s · ⭐ ${pts}`;
+    if (t <= 0) { window.onkeydown = null; return fim(Math.min(30, pts)); }
+    requestAnimationFrame(loop);
+  })(last);
+}
+
+function toupeira(root, fim) {  // máx. 20 pontos
+  root.innerHTML = '<div id="hud"></div><div class="holes">' + '<div class="hole"></div>'.repeat(9) + '</div>';
+  const hud = root.firstChild, hs = [...root.querySelectorAll(".hole")]; let pts = 0, t = 20, cur = -1;
+  const show = () => { hs.forEach(h => (h.innerHTML = "")); cur = Math.random() * 9 | 0; hs[cur].innerHTML = petSvg(); };
+  const hudr = () => (hud.textContent = `⏱ ${t}s · ⭐ ${pts}`);
+  hs.forEach((h, i) => (h.onpointerdown = () => { if (i === cur) { pts++; h.innerHTML = ""; cur = -1; hudr(); } }));
+  const mv = setInterval(show, 800);
+  const tk = setInterval(() => { t--; hudr(); if (t <= 0) { clearInterval(mv); clearInterval(tk); fim(Math.min(20, pts)); } }, 1000);
+  show(); hudr();
+}
+
+const JOGOS = { memoria, frutas, toupeira };
+document.querySelectorAll("[data-jogo]").forEach(b => (b.onclick = () => {
+  const palco = document.getElementById("palco"); document.getElementById("menu").hidden = true; palco.hidden = false;
+  JOGOS[b.dataset.jogo](palco, async pontos => {   // o servidor revalida e grava a pontuação
+    const r = await fetch(location.pathname + "/" + b.dataset.jogo, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pontos }) });
+    const d = await r.json();
+    palco.innerHTML = '<div class="fim">' + petSvg() + '<h2></h2><p id="res"></p><a class="btn" href="{{ url_for('bichinhos', pet=p.id) }}">Voltar para casa</a></div>';
+    palco.querySelector("h2").textContent = r.ok ? "Fim de jogo!" : "Ops!";
+    palco.querySelector("#res").textContent = (d.msg || d.erro) + (d.evoluiu ? ` 🎉 Evoluiu para ${d.evoluiu}!` : "");
+  });
+}));
+</script>{% endblock %}

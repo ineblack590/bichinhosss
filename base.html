@@ -1,0 +1,120 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>PetCare 🐾</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff4e6;--bg2:#ffe8d1;--card:#fff;--ink:#3b2a1a;--ink2:#7c6553;--acc:#f97316;--acc2:#ec4899;--ok:#16a34a;--err:#dc2626;--line:#f1dcc6;
+  --sombra:0 10px 30px -12px rgba(124,60,10,.35);--raio:20px}
+@media(prefers-color-scheme:dark){:root{--bg:#1a120d;--bg2:#24180f;--card:#2a1e16;--ink:#f5e9dd;--ink2:#c4ad98;--line:#4a3626;--sombra:0 10px 30px -12px rgba(0,0,0,.7)}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{font-family:Nunito,system-ui,sans-serif;font-weight:600;background:var(--bg);color:var(--ink);margin:0;min-height:100dvh;display:flex;flex-direction:column;
+  background-image:radial-gradient(var(--line) 1.5px,transparent 1.5px);background-size:26px 26px}
+h1,h2{font-weight:900;letter-spacing:-.01em}h1{font-size:1.8rem;margin:.3em 0}
+a{color:var(--acc)}
+nav{position:sticky;top:0;z-index:20;display:flex;gap:6px;align-items:center;padding:10px 20px;flex-wrap:wrap;
+  background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;box-shadow:0 4px 18px -6px rgba(236,72,153,.5)}
+nav a{color:#fff;text-decoration:none;font-weight:800;padding:6px 12px;border-radius:999px;transition:background .2s}
+nav a:hover{background:rgba(255,255,255,.2)}
+nav b{margin-right:auto;font-size:1.35rem;font-weight:900;display:flex;align-items:center;gap:6px}
+nav b span{display:inline-block;animation:pata 3s ease-in-out infinite}
+@keyframes pata{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-20deg)}90%{transform:rotate(15deg)}}
+main{width:100%;max-width:960px;margin:24px auto;padding:0 16px}
+main.full{max-width:none;margin:0;padding:12px 16px 16px;flex:1;display:flex;flex-direction:column}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--raio);padding:22px;box-shadow:var(--sombra)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.btn,button{background:linear-gradient(180deg,#fb923c,var(--acc));color:#fff;border:0;border-radius:14px;padding:10px 18px;font:inherit;font-weight:800;cursor:pointer;
+  text-decoration:none;display:inline-block;box-shadow:0 4px 0 #c2410c;transition:transform .1s,box-shadow .1s,filter .2s}
+.btn:hover,button:hover{filter:brightness(1.06)}
+.btn:active,button:active{transform:translateY(3px);box-shadow:0 1px 0 #c2410c}
+button:disabled{filter:grayscale(.6) opacity(.7);cursor:default}
+.btn.sec,button.sec{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+button.perigo,.btn.perigo{background:linear-gradient(180deg,#f87171,var(--err));box-shadow:0 4px 0 #991b1b}
+label{font-weight:800;font-size:.92rem}
+input,select{width:100%;padding:11px 13px;border:2px solid var(--line);border-radius:14px;font:inherit;background:var(--card);color:var(--ink);margin:5px 0 14px;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 4px rgba(249,115,22,.18)}
+.msg{padding:10px 14px;border-radius:14px;margin-bottom:12px;color:#fff;font-weight:700}.msg.ok{background:var(--ok)}.msg.erro{background:var(--err)}
+small{font-weight:600;opacity:.75;display:block;font-size:.82rem}
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;border-radius:99px;transition:width .8s cubic-bezier(.3,1.4,.5,1)}
+table{width:100%;border-collapse:collapse}td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}th{font-size:.85rem;text-transform:uppercase;color:var(--ink2)}
+tr:hover td{background:var(--bg)}form.inline{display:inline}
+@media(max-width:640px){nav{flex-wrap:nowrap;overflow-x:auto;padding:8px 10px;gap:2px;scrollbar-width:none}nav b{font-size:1.1rem;margin-right:8px}nav a{padding:6px 8px;font-size:.88rem;white-space:nowrap}main{margin-top:14px}h1{font-size:1.45rem}}
+
+/* ---------- notificações flutuantes ---------- */
+#toasts{position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:50;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(92vw,420px)}
+.toast{pointer-events:auto;padding:12px 18px;border-radius:16px;color:#fff;font-weight:800;box-shadow:var(--sombra);animation:toast-in .35s cubic-bezier(.3,1.5,.5,1)}
+.toast.ok{background:var(--ok)}.toast.erro{background:var(--err)}.toast.info{background:#6366f1}
+.toast.sai{animation:toast-out .3s forwards}
+@keyframes toast-in{from{opacity:0;transform:translateY(-14px) scale(.9)}}@keyframes toast-out{to{opacity:0;transform:translateY(-10px)}}
+
+/* ---------- animações do bichinho ---------- */
+.pet-svg{overflow:visible}
+.pet-svg .corpo{animation:respira 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes respira{50%{transform:scale(1.025,.975)}}
+.pet-svg .cabeca{animation:cabeca 5s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 95%}
+@keyframes cabeca{0%,100%{transform:rotate(0)}30%{transform:rotate(-4deg)}62%{transform:rotate(3deg)}}
+.pet-svg .rabo{animation:abana 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:0 100%}
+.esp-cachorro .rabo{animation-duration:.32s}.esp-dragao .rabo{animation-duration:2s;transform-origin:0 50%}
+@keyframes abana{50%{transform:rotate(14deg)}}
+.pet-svg .orelha{transform-box:fill-box;transform-origin:50% 100%;animation:orelha 6s infinite}
+.esp-cachorro .orelha{transform-origin:50% 10%;animation:orelha-cao 2.6s ease-in-out infinite}
+.pet-svg .orelha-d{animation-delay:.6s}
+@keyframes orelha{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(-12deg)}96%{transform:rotate(6deg)}}
+@keyframes orelha-cao{50%{transform:rotate(6deg)}}
+.pet-svg .asa{transform-box:fill-box;animation:asa-e .9s ease-in-out infinite alternate}
+.pet-svg .asa-e{transform-origin:100% 100%}.pet-svg .asa-d{transform-origin:0 100%;animation-name:asa-d}
+@keyframes asa-e{to{transform:rotate(14deg)}}@keyframes asa-d{to{transform:rotate(-14deg)}}
+.pet-svg .braco{transform-box:fill-box;transform-origin:50% 10%}
+.pet-svg .eye{animation:blink 4s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.pet-svg .lagrima{animation:lagrima 2.2s ease-in infinite}
+@keyframes lagrima{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(22px);opacity:0}}
+.pet-svg .baba{animation:baba 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0}
+@keyframes baba{50%{transform:scaleY(1.6)}}
+.pet-svg .boca-comendo{display:none}
+.pet-svg .ovo{animation:wob 2s ease-in-out infinite;transform-origin:100px 190px}
+@keyframes wob{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+/* humor */
+.estado-triste .cabeca{animation:cabeca-triste 4s ease-in-out infinite}.estado-triste .rabo{animation:none}
+.estado-triste .corpo{animation-duration:4s}
+@keyframes cabeca-triste{0%,100%{transform:rotate(-5deg) translateY(3px)}50%{transform:rotate(-3deg) translateY(4px)}}
+.estado-faminto .corpo{animation:ronco 3s ease-in-out infinite}
+@keyframes ronco{0%,70%,100%{transform:none}75%{transform:translateX(-2px)}80%{transform:translateX(2px)}85%{transform:translateX(-2px)}}
+/* andando */
+.andando .pe-e{animation:passo .36s ease-in-out infinite}.andando .pe-d{animation:passo .36s .18s ease-in-out infinite}
+.andando .braco-e{animation:balanca .36s ease-in-out infinite alternate}.andando .braco-d{animation:balanca .36s .18s ease-in-out infinite alternate}
+.andando .corpo{animation:gingado .36s ease-in-out infinite}
+@keyframes passo{50%{transform:translateY(-6px)}}@keyframes balanca{to{transform:rotate(-18deg)}}@keyframes gingado{50%{transform:translateY(-3px)}}
+/* comendo */
+.comendo .boca-normal{display:none}
+.comendo .boca-comendo{display:inline;animation:mastiga .2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 20%}
+@keyframes mastiga{to{transform:scaleY(.2)}}
+.comendo .cabeca{animation:nham .4s ease-in-out infinite}
+@keyframes nham{50%{transform:translateY(4px) rotate(-3deg)}}
+.comendo .corpo{animation:barriga .4s ease-in-out infinite}
+@keyframes barriga{50%{transform:scale(1.05,.96)}}
+.comendo .braco-e{animation:segura .4s ease-in-out infinite alternate}.comendo .braco-d{animation:segura2 .4s ease-in-out infinite alternate}
+@keyframes segura{to{transform:rotate(-40deg)}}@keyframes segura2{to{transform:rotate(40deg)}}
+.comendo .rabo{animation-duration:.25s}
+.comendo .ovo{animation-duration:.3s}
+/* recusando comida */
+.recusa .cabeca{animation:nao .5s ease-in-out 2}
+@keyframes nao{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+@media(prefers-reduced-motion:reduce){.pet-svg *,nav b span{animation:none!important}}
+</style>{% block head %}{% endblock %}</head><body>
+<nav><b><span>🐾</span> PetCare</b>
+{% if session.uid %}<a href="{{ url_for('bichinhos') }}">🏠 Bichinhos</a>
+<a href="{{ url_for('usuario_editar', uid=session.uid) }}">👤 Minha conta</a>
+{% if session.admin %}<a href="{{ url_for('usuarios') }}">⭐ Usuários</a>{% endif %}
+<a href="{{ url_for('logout') }}">Sair ({{ session.nome }})</a>{% endif %}</nav>
+<div id="toasts">{% for cat, m in get_flashed_messages(with_categories=true) %}<div class="toast {{ cat }}">{{ m }}</div>{% endfor %}</div>
+<main class="{% block main_cls %}{% endblock %}">{% block c %}{% endblock %}</main>
+<script>
+function toast(msg, cat = "info", ms = 3800) {
+  const t = document.createElement("div"); t.className = "toast " + cat; t.textContent = msg;
+  document.getElementById("toasts").append(t); sumir(t, ms); return t;
+}
+function sumir(t, ms) { setTimeout(() => { t.classList.add("sai"); setTimeout(() => t.remove(), 300); }, ms); }
+document.querySelectorAll("#toasts .toast").forEach((t, i) => sumir(t, 4200 + i * 400));
+</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script></body></html>

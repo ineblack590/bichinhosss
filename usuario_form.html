@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block c %}
+<div class="card" style="max-width:480px;margin:auto"><h1>{{ titulo }}</h1>
+<form method="post" data-validate novalidate><div class="msg erro js-erros" hidden></div>
+<label>Nome completo</label><input name="nome" value="{{ v.nome }}" required data-label="Nome">
+<label>CPF</label><input name="cpf" value="{{ v.cpf }}" data-mask="cpf" placeholder="000.000.000-00" required data-label="CPF">
+<label>E-mail</label><input name="email" type="email" value="{{ v.email }}" required data-label="E-mail">
+<label>Telefone</label><input name="telefone" value="{{ v.telefone }}" data-mask="tel" placeholder="(41) 99999-9999" required data-label="Telefone">
+<label>Senha {% if not novo %}(deixe em branco para manter){% endif %}</label>
+<input name="senha" type="password" {% if novo %}required{% endif %} data-label="Senha" placeholder="Mín. 8: maiúscula, minúscula e número/símbolo">
+<div class="row"><button>Salvar</button><a class="btn sec" href="{{ url_for('index') }}">Cancelar</a></div></form>
+{% if not novo %}<form method="post" action="{{ url_for('usuario_excluir', uid=uid) }}" onsubmit="return confirm('Excluir este usuário e todos os bichinhos dele?')" style="margin-top:12px">
+<button class="perigo">Excluir</button></form>{% endif %}</div>{% endblock %}
